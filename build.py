@@ -63,6 +63,20 @@ def again(seg, limit=BAD, least=0, months=None, since='2017'):
     return c
 
 
+def within(seg):
+    """같은 시군구에서 같은 달에 잰 길끼리만 견준다: [앞이 넘음, 또 넘음, 같은 무리의 안 넘었던 길에 맞춘 기대]. 계절이나 도시 탓인지 보려는 것."""
+    g = D(lambda: [0] * 4)
+    for s, q in seg.items():
+        ds = sorted(q)
+        for a, b in zip(ds, ds[1:]):
+            if (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days <= 400:
+                i = 0 if q[a] > BAD else 2
+                k = g[s[0], s[1], b[:7]]
+                k[i] += 1; k[i + 1] += q[b] > BAD
+    m = [x for x in g.values() if x[0] and x[2]]
+    return [sum(x[0] for x in m), sum(x[1] for x in m), round(sum(x[0] * x[3] / x[2] for x in m), 1)]
+
+
 def last5(seg):
     """앞선 다섯 번 가운데 넘은 횟수마다 [측정, 이번에 넘음]"""
     c = [[0, 0] for _ in range(6)]
@@ -113,7 +127,7 @@ def summary(rows, seg):
     return {'n': len(rows), 'last': max(d for _, d, _ in rows), 'month': dict(sorted(month.items())), 'year': dict(sorted(year.items())),
             'again': {'전체': again(seg), '60일 넘게 떨어짐': again(seg, least=60), '2023년부터': again(seg, since='2023'), '12~3월': again(seg, months=WINTER),
                       '4~11월': again(seg, months=[f'{m:02}' for m in range(4, 12)]), '150 기준': again(seg, 150)},
-            'last5': last5(seg), 'trial': trial(seg), 'roads': roads(seg)}
+            'within': within(seg), 'last5': last5(seg), 'trial': trial(seg), 'roads': roads(seg)}
 
 
 if __name__ == '__main__':

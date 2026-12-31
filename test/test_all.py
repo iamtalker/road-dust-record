@@ -22,6 +22,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.again(seg), [2, 1, 0, 0])       # 200은 넘은 것이 아니고, 두 해 떨어진 것은 세지 않는다
         self.assertEqual(build.again(seg, least=60), [1, 0, 0, 0])
 
+    def test_within(self):
+        s = lambda i: ('가', '나', f'{i}로', '1')
+        seg = {s(1): {'2020-01-01': 300, '2020-02-01': 300}, s(2): {'2020-01-01': 1, '2020-02-02': 300}, s(3): {'2020-01-01': 1, '2020-02-03': 1},
+               s(4): {'2020-03-01': 300, '2020-04-01': 300}}  # 넷째는 같은 달에 견줄 길이 없어 빠진다
+        self.assertEqual(build.within(seg), [1, 1, .5])
+
     def test_last5(self):
         seg = {'a': {f'2020-0{i}-01': 300 if i in (1, 6) else 10 for i in range(1, 7)}}
         self.assertEqual(build.last5(seg)[1], [1, 1])
@@ -49,6 +55,11 @@ class Numbers(unittest.TestCase):
         self.assertEqual([f'{r(k, i):.1f}' for k in ('전체', '2023년부터', '60일 넘게 떨어짐') for i in (0, 2)], ['37.2', '2.7', '20.4', '1.3', '21.7', '2.9'])
         self.assertEqual(sum(n for n, _ in D['year'].values()), D['n'])
         self.assertIn(f"{D['n']:,}건", PAGE); self.assertIn(f"{D['n']:,}건", README)
+
+    def test_within_text(self):
+        a, b, c = D['within']
+        self.assertEqual((f'{100*b/a:.0f}', f'{100*c/a:.0f}'), ('35', '11'))
+        self.assertIn(f'35%({b:,}/{a:,})', README); self.assertIn('35%와 11%', PAGE)
 
     def test_roads(self):
         for a, rs in D['roads'].items():
