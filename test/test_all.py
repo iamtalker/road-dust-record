@@ -67,7 +67,22 @@ class Numbers(unittest.TestCase):
     def test_within_text(self):
         a, b, c = D['within']
         self.assertEqual((f'{100*b/a:.0f}', f'{100*c/a:.0f}'), ('35', '11'))
-        self.assertIn(f'35%({b:,}/{a:,})', README); self.assertIn('35%와 11%', PAGE)
+        self.assertIn(f'35%({b:,}/{a:,})', README)
+
+    def test_periods(self):
+        for k, v in D['period'].items():
+            (a, b, c, e), (n, o, x) = v['again'], v['within']
+            self.assertIn(f'| {k} | {100*b/a:.1f}% ({b:,}/{a:,}) | {100*e/c:.1f}% | {100*o/n:.1f}%와 {100*x/n:.1f}% |', README)
+            self.assertTrue(2.4 < o / x < 4)              # '두세 배에서 네 배 사이'
+        for i in range(4):                                 # 시기를 더하면 모든 해가 된다
+            self.assertEqual(sum(v['again'][i] for v in D['period'].values()), D['again']['전체'][i])
+        p = [100 * v['again'][1] / v['again'][0] for v in D['period'].values()]
+        self.assertEqual([f'{x:.0f}' for x in p], ['47', '32', '25', '15'])
+        for t in ('2017~2020년에는 47%, 2021~2022년에는 32%, 2023~2024년에는 25%', '2025~2026년에 다음 측정에서도 15%', '아니었던 길은 1.1%', '14%와 4%로'):
+            self.assertIn(t, PAGE)
+        q = D['last5_23']; three = [sum(x[i] for x in q[3:]) for i in (0, 1)]
+        self.assertEqual(three, [153, 39]); self.assertEqual(q[5][0], 10)
+        self.assertEqual([f'{100*c/n:.1f}' for n, c in q[:3] + [three]], ['0.9', '4.0', '15.3', '25.5'])
 
     def test_roads(self):
         for a, rs in D['roads'].items():

@@ -50,26 +50,26 @@ def load():
     return rows, seg
 
 
-def again(seg, limit=BAD, least=0, months=None, since='2017'):
+def again(seg, limit=BAD, least=0, months=None, since='2017', until='9'):
     """바로 다음 측정(400일 안)도 넘은 수: [앞이 넘음, 또 넘음, 앞이 안 넘음, 이번엔 넘음]"""
     c = [0] * 4
     for q in seg.values():
         ds = sorted(q)
         for a, b in zip(ds, ds[1:]):
             gap = (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
-            if least <= gap <= 400 and b >= since and (not months or b[5:7] in months):
+            if least <= gap <= 400 and since <= b < until and (not months or b[5:7] in months):
                 i = 0 if q[a] > limit else 2
                 c[i] += 1; c[i + 1] += q[b] > limit
     return c
 
 
-def within(seg):
+def within(seg, since='2017', until='9'):
     """같은 시군구에서 같은 달에 잰 길끼리만 견준다: [앞이 넘음, 또 넘음, 같은 무리의 안 넘었던 길에 맞춘 기대]. 계절이나 도시 탓인지 보려는 것."""
     g = D(lambda: [0] * 4)
     for s, q in seg.items():
         ds = sorted(q)
         for a, b in zip(ds, ds[1:]):
-            if (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days <= 400:
+            if since <= b < until and (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days <= 400:
                 i = 0 if q[a] > BAD else 2
                 k = g[s[0], s[1], b[:7]]
                 k[i] += 1; k[i + 1] += q[b] > BAD
@@ -77,16 +77,24 @@ def within(seg):
     return [sum(x[0] for x in m), sum(x[1] for x in m), round(sum(x[0] * x[3] / x[2] for x in m), 1)]
 
 
-def last5(seg):
+def last5(seg, since='2017', until='9'):
     """앞선 다섯 번 가운데 넘은 횟수마다 [측정, 이번에 넘음]"""
     c = [[0, 0] for _ in range(6)]
     for q in seg.values():
         ds = sorted(q)
         for i in range(5, len(ds)):
-            if (dt.date.fromisoformat(ds[i]) - dt.date.fromisoformat(ds[i - 1])).days <= 400:
+            if since <= ds[i] < until and (dt.date.fromisoformat(ds[i]) - dt.date.fromisoformat(ds[i - 1])).days <= 400:
                 k = c[sum(q[x] > BAD for x in ds[i - 5:i])]
                 k[0] += 1; k[1] += q[ds[i]] > BAD
     return c
+
+
+PERIODS = {'2017~2020년': ('2017', '2021'), '2021~2022년': ('2021', '2023'), '2023~2024년': ('2023', '2025'), '2025~2026년': ('2025', '2027')}
+
+
+def periods(seg):
+    """해가 갈수록 매우나쁨이 줄어, 여러 해를 합친 비율은 요즘보다 높다. 시기마다 따로 센다."""
+    return {k: {'again': again(seg, since=a, until=b), 'within': within(seg, a, b), 'last5': last5(seg, a, b)} for k, (a, b) in PERIODS.items()}
 
 
 def trial(seg):
@@ -129,7 +137,7 @@ def summary(rows, seg):
     return {'n': len(rows), 'last': max(d for _, d, _ in rows), 'month': dict(sorted(month.items())), 'year': dict(sorted(year.items())), '1~3월': dict(sorted(spring.items())),
             'again': {'전체': again(seg), '60일 넘게 떨어짐': again(seg, least=60), '2023년부터': again(seg, since='2023'), '12~3월': again(seg, months=WINTER),
                       '4~11월': again(seg, months=[f'{m:02}' for m in range(4, 12)]), '150 기준': again(seg, 150)},
-            'within': within(seg), 'last5': last5(seg), 'trial': trial(seg), 'roads': roads(seg)}
+            'within': within(seg), 'last5': last5(seg), 'last5_23': last5(seg, '2023'), 'period': periods(seg), 'trial': trial(seg), 'roads': roads(seg)}
 
 
 if __name__ == '__main__':
