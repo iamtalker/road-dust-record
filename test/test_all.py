@@ -56,6 +56,14 @@ class Numbers(unittest.TestCase):
         self.assertEqual(sum(n for n, _ in D['year'].values()), D['n'])
         self.assertIn(f"{D['n']:,}건", PAGE); self.assertIn(f"{D['n']:,}건", README)
 
+    def test_years_in_same_months(self):
+        s = {y: int(100 * c / n + .5) for y, (n, c) in D['1~3월'].items()}
+        self.assertIn(', '.join(f'{y}년 {s[y]}%' for y in map(str, range(2021, 2027))) + '입니다', PAGE)
+        old = [s[y] for y in map(str, range(2017, 2021))]
+        for t in (PAGE, README):
+            self.assertIn(f'{min(old)}~{max(old)}% 사이', t)
+        self.assertIn(f"2021년 {s['2021']}%, 2023년 {s['2023']}%, 2026년 {s['2026']}%", README)
+
     def test_within_text(self):
         a, b, c = D['within']
         self.assertEqual((f'{100*b/a:.0f}', f'{100*c/a:.0f}'), ('35', '11'))

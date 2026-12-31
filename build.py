@@ -119,12 +119,14 @@ def roads(seg):
 
 
 def summary(rows, seg):
-    month, year = D(lambda: [0, 0]), D(lambda: [0, 0])
+    month, year, spring = D(lambda: [0, 0]), D(lambda: [0, 0]), D(lambda: [0, 0])  # spring: 해마다의 1~3월만. 달이 다르면 해끼리 견줄 수 없다
     for (_, d, _), (v, _) in rows.items():
         year[d[:4]][0] += 1; year[d[:4]][1] += v > BAD
+        if d[5:7] in WINTER[1:]:
+            spring[d[:4]][0] += 1; spring[d[:4]][1] += v > BAD
         if d >= '2021':
             month[d[5:7]][0] += 1; month[d[5:7]][1] += v > BAD
-    return {'n': len(rows), 'last': max(d for _, d, _ in rows), 'month': dict(sorted(month.items())), 'year': dict(sorted(year.items())),
+    return {'n': len(rows), 'last': max(d for _, d, _ in rows), 'month': dict(sorted(month.items())), 'year': dict(sorted(year.items())), '1~3월': dict(sorted(spring.items())),
             'again': {'전체': again(seg), '60일 넘게 떨어짐': again(seg, least=60), '2023년부터': again(seg, since='2023'), '12~3월': again(seg, months=WINTER),
                       '4~11월': again(seg, months=[f'{m:02}' for m in range(4, 12)]), '150 기준': again(seg, 150)},
             'within': within(seg), 'last5': last5(seg), 'trial': trial(seg), 'roads': roads(seg)}
