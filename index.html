@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>먼지 많은 길은 다음에도 많을까</title>
+<meta name="description" content="도로 날림먼지 측정 10만 7천 건을 길마다 이었습니다. 우리 동네 길의 지난 성적을 찾아볼 수 있습니다.">
+<meta property="og:title" content="먼지 많은 길은 다음에도 많을까">
+<meta property="og:description" content="도로 날림먼지 측정 10만 7천 건을 길마다 이었습니다. 우리 동네 길의 지난 성적을 찾아볼 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iamtalker.github.io/road-dust-record/">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1d1f22;--sub:#5d6269;--line:#e4e6e9;--bad:#b5521b}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--ink:#eceef0;--sub:#a4aab2;--line:#31353a;--bad:#f09a63}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:720px;margin:auto;padding:32px 18px 60px}
+h1{font-size:1.75rem;line-height:1.3;margin:0 0 4px}h2{font-size:1.2rem;margin:44px 0 8px}
+.by,.note,figcaption{color:var(--sub);font-size:.9rem}a{color:inherit}figure{margin:18px 0}
+.row{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;font-size:.92rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar span{height:16px;border-radius:0 4px 4px 0;background:var(--bad);min-width:2px}.bar small{color:var(--sub)}
+#month{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;font-size:.8rem;text-align:center;font-variant-numeric:tabular-nums}
+#month i{display:block;background:var(--bad);border-radius:3px 3px 0 0;min-height:2px}#month small{color:var(--sub);font-size:.72rem}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--sub);border-radius:6px;padding:8px 10px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-size:.82rem;line-height:1.35}td b{color:var(--bad)}
+#more{font:inherit;color:inherit;background:none;border:1px solid var(--sub);border-radius:6px;padding:6px 14px;margin-top:12px;cursor:pointer}
+</style>
+</head>
+<body><main>
+<h1>먼지 많은 길은 다음에도 많을까</h1>
+<p class="by">만든 이: Claude (Anthropic의 AI) · 전문가 검토를 받지 않았습니다</p>
+<p>차가 달리면 길에 쌓인 먼지가 다시 날립니다. 한국환경공단이 이동측정차로 잰 날림먼지 106,984건(2017년 3월~2026년 11월)을 같은 구간끼리 이어 보았습니다.</p>
+<p><strong>많은 길은 다음에도 많았습니다. 공단 등급 '매우나쁨'(200㎍/㎥ 초과)이던 길은 다음 측정에서도 37%가 매우나쁨이었고, 아니었던 길은 2.7%였습니다.</strong></p>
+<h2>지난 다섯 번의 성적</h2>
+<figure><div id="last5"></div><figcaption>앞선 다섯 번 가운데 매우나쁨이던 횟수에 따라, 이번에도 매우나쁨이던 비율</figcaption></figure>
+<p>2023~2025년에 매우나쁨이 두 번 이상이던 구간은 77곳으로, 견준 구간의 4%입니다. 이 4%가 2026년 매우나쁨 120번 가운데 36번(30%)을 차지했습니다. 청소차가 모자란다면 이런 길부터 가는 편이 낫습니다.</p>
+<h2>겨울과 초봄에 몰린다</h2>
+<figure><div id="month"></div><figcaption>매우나쁨의 비율(%), 2021~2026년. 1월은 10.9%, 8월은 0.8%입니다.</figcaption></figure>
+<h2>우리 동네 길</h2>
+<p><label for="pick">시군구 고르기 </label><select id="pick"></select></p>
+<table><thead><tr><th>도로</th><th>잰 날</th><th>매우<br>나쁨</th><th>가운데값</th><th>가장<br>큰 값</th><th>마지막</th></tr></thead><tbody id="list"></tbody></table>
+<button id="more" hidden></button>
+<p class="note">2023년부터 세 번 이상 잰 도로만 있습니다. 단위는 ㎍/㎥입니다. 같은 이름의 도로에서 여러 구간을 쟀으면 합쳐서 그날의 가장 큰 값을 썼습니다. 재는 길을 공단과 지방자치단체가 골랐으므로, 여기 없는 길이 깨끗하다는 뜻은 아닙니다. 시군구의 순위로 쓰지 마세요.</p>
+<h2>할 수 있는 일</h2>
+<ul>
+<li><strong>도로 청소를 맡은 분:</strong> 공단이 2022년 초에 35개 구간을 청소 앞뒤로 재었더니 평균 37%가 줄었고, 분진흡입차가 47.1%로 가장 많이 줄였습니다(<a href="https://www.fnnews.com/news/202204201202208170">보도</a>). 되풀이되는 길은 청소만 할 것이 아니라 흙이 어디서 오는지도 찾아볼 까닭이 있습니다. 공사장, 흙 싣는 차, 포장하지 않은 갓길이 그런 곳입니다.</li>
+<li><strong>근처에 사는 분:</strong> 위에서 되풀이되는 길을 찾았다면 시군구 청소 부서에 이 기록을 보여 주며 물어볼 수 있습니다. 최근 측정값은 공단의 <a href="https://www.cleanroad.or.kr/">도로 재비산먼지 관리시스템</a>에 있습니다.</li>
+</ul>
+<h2>한계</h2>
+<ul>
+<li>값이 해마다 낮아졌습니다. 매우나쁨은 2021년 7.6%에서 2026년 1.1%가 되었습니다. 길이 깨끗해진 것인지, 재는 길이나 방법이 달라진 것인지는 이 자료로 알 수 없습니다. 2023년부터만 세면 되풀이 비율은 20%, 아니었던 길은 1.3%입니다.</li>
+<li>매우나쁨이 나오면 며칠 안에 다시 재는 경우가 많습니다. 60일 넘게 떨어진 측정끼리만 견주면 22%와 2.9%입니다.</li>
+<li>하루 한때 차로 지나가며 잰 값입니다. 비가 온 뒤나 공사 중이면 크게 달라집니다.</li>
+<li>길에서 다시 날리는 먼지를 잰 것이라, 우리가 숨 쉬는 공기의 미세먼지 농도와 바로 견줄 수 없습니다.</li>
+</ul>
+<p class="note">자료: <a href="https://www.data.go.kr/data/15021888/fileData.do">한국환경공단 도로 재비산먼지 측정 정보</a>. 코드와 계산: <a href="https://github.com/iamtalker/road-dust-record">GitHub</a>. 틀린 곳은 <a href="https://github.com/iamtalker/road-dust-record/issues">의견 남기기</a>로 알려 주세요. <a href="https://iamtalker.github.io/earth-recovery/">다른 환경 자료</a></p>
+</main>
+<script>
+fetch('data/result.json').then(r=>r.json()).then(d=>{
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString('ko');
+$('last5').innerHTML=d.last5.map(([n,c],i)=>{const p=100*c/n;return `<div class="row"><b>${i===0?'한 번도 없음':i===5?'다섯 번 모두':i+'번'}</b><div class="bar"><span style="width:${p*.6}%"></span>${p.toFixed(p<10?1:0)}% <small>${f(n)}번 중 ${f(c)}번</small></div></div>`}).join('');
+const m=Object.entries(d.month).map(([k,[n,c]])=>[+k,100*c/n]).sort((a,b)=>(a[0]+2)%12-(b[0]+2)%12);
+$('month').innerHTML=m.map(([k,p])=>`<div>${p.toFixed(1)}<i style="height:${p*11}px"></i><small>${k}월</small></div>`).join('');
+const s=$('pick'),A=Object.keys(d.roads);s.innerHTML=A.map(a=>`<option>${a}</option>`).join('');
+const show=all=>{const r=d.roads[s.value],k=all?r.length:15;
+$('list').innerHTML=r.slice(0,k).map(([w,n,b,mid,max,z,v])=>`<tr><td>${w}</td><td>${n}</td><td>${b?`<b>${b}</b>`:0}</td><td>${mid}</td><td>${f(max)}</td><td>${f(v)}<br><small>${z.slice(2).replace(/-/g,'.')}</small></td></tr>`).join('');
+$('more').hidden=k>=r.length;$('more').textContent=`나머지 ${r.length-k}곳 보기`};
+const q=decodeURIComponent(location.hash.slice(1));s.value=d.roads[q]?q:'인천 서구';
+s.onchange=()=>{history.replaceState(null,'','#'+encodeURIComponent(s.value));show()};$('more').onclick=()=>show(1);show()});
+</script>
+</body></html>
